@@ -1,20 +1,56 @@
-# IntelliJ
-.idea/
-*.iml
-out/
-
-# Java
-*.class
+# Maven / Java build output
 target/
 build/
+out/
+*.class
+*.jar
+*.war
+*.ear
 
-# Logs
+# Keep Maven Wrapper configuration and scripts, but do not commit its binary
+.mvn/wrapper/maven-wrapper.jar
+
+# IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# Visual Studio Code
+.vscode/
+
+# Logs and runtime dumps
 *.log
+logs/
+log/
+hs_err_pid*
+replay_pid*
+*.hprof
 
-# OS
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*.swo
+*.orig
+*~
+.cache/
+
+# Local environment and application overrides
+.env
+.env.*
+!.env.example
+application-local.properties
+application-*.local.properties
+
+# Database files and backups
+*.bak
+*.backup
+*.dump
+*.mdf
+*.ldf
+
+# Operating system metadata
 .DS_Store
 Thumbs.db
-
-# Environment
-.env
-application-local.properties
+Desktop.ini
