@@ -62,7 +62,7 @@ jobs:
           docker cp qa/pytest-ac2/ci-seed.sql "$SQL_CONTAINER":/tmp/ci-seed.sql
           docker exec "$SQL_CONTAINER" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$CI_SQL_PASSWORD" -C -d SeafoodStoreAC2CI -f 65001 -i /tmp/ci-seed.sql -b
       - name: Chạy pytest
-        run: python -m pytest qa/pytest-ac2 -v --html=qa/results/pytest-ac2/report.html --self-contained-html
+        run: python -m pytest qa/pytest-ac2 -v --html=qa/results/pytest-ac2/report.html --self-contained-html --junitxml=qa/results/pytest-ac2/junit.xml
       - name: Lưu báo cáo và bằng chứng
         if: always()
         uses: actions/upload-artifact@v4
