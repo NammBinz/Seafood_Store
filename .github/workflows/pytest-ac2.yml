@@ -1,0 +1,74 @@
+name: AC2 pytest
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: Y
+          MSSQL_SA_PASSWORD: 'CiOnly_Test_2026!'
+        ports:
+          - 1433:1433
+    env:
+      CI_SQL_PASSWORD: 'CiOnly_Test_2026!'
+      SPRING_DATASOURCE_URL: 'jdbc:sqlserver://localhost:1433;databaseName=SeafoodStoreAC2CI;encrypt=true;trustServerCertificate=true'
+      SPRING_DATASOURCE_USERNAME: sa
+      SPRING_DATASOURCE_PASSWORD: 'CiOnly_Test_2026!'
+      QA_BASE_URL: http://localhost:8081
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: qa/pytest-ac2/requirements.txt
+      - name: Cài đặt pytest
+        run: python -m pip install -r qa/pytest-ac2/requirements.txt
+      - name: Khởi tạo SQL Server
+        env:
+          SQL_CONTAINER: ${{ job.services.sqlserver.id }}
+        shell: bash
+        run: |
+          for i in {1..60}; do
+            if docker exec "$SQL_CONTAINER" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$CI_SQL_PASSWORD" -C -Q 'SELECT 1' -b; then break; fi
+            if [ "$i" -eq 60 ]; then exit 1; fi
+            sleep 2
+          done
+          docker exec "$SQL_CONTAINER" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$CI_SQL_PASSWORD" -C -Q 'CREATE DATABASE SeafoodStoreAC2CI' -b
+      - name: Build và khởi động ứng dụng
+        shell: bash
+        run: |
+          bash mvnw -B -ntp -DskipTests package
+          java -jar target/seafood-store-0.0.1-SNAPSHOT.jar --server.port=8081 --server.address=127.0.0.1 --spring.jpa.hibernate.ddl-auto=update > app-ci.log 2>&1 &
+          for i in {1..90}; do
+            if curl --fail --silent http://localhost:8081/shop > /dev/null; then exit 0; fi
+            if [ "$i" -eq 90 ]; then cat app-ci.log; exit 1; fi
+            sleep 2
+          done
+      - name: Tạo dữ liệu cho CI
+        env:
+          SQL_CONTAINER: ${{ job.services.sqlserver.id }}
+        run: |
+          docker cp qa/pytest-ac2/ci-seed.sql "$SQL_CONTAINER":/tmp/ci-seed.sql
+          docker exec "$SQL_CONTAINER" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$CI_SQL_PASSWORD" -C -d SeafoodStoreAC2CI -f 65001 -i /tmp/ci-seed.sql -b
+      - name: Chạy pytest
+        run: python -m pytest qa/pytest-ac2 -v --html=qa/results/pytest-ac2/report.html --self-contained-html
+      - name: Lưu báo cáo và bằng chứng
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pytest-ac2
+          path: |
+            qa/results/pytest-ac2/
+            app-ci.log
+          if-no-files-found: warn
