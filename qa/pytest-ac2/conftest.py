@@ -11,6 +11,7 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
 
+# Mở Chrome ở chế độ ẩn cho từng test, giữ lại driver để chụp ảnh khi lỗi rồi đóng Chrome sau test.
 @pytest.fixture
 def browser(request):
     options = Options()
@@ -28,6 +29,7 @@ def browser(request):
     driver.quit()
 
 
+# Mở trang cửa hàng theo địa chỉ QA đã cấu hình và chờ ô từ khóa hiển thị trước khi test.
 @pytest.fixture
 def shop(browser):
     base = os.environ.get('QA_BASE_URL', 'http://localhost:8081').rstrip('/')
@@ -36,6 +38,7 @@ def shop(browser):
     return browser
 
 
+# Đọc kết quả pytest và lưu ảnh theo tên test nếu phần thực thi của test thất bại.
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_makereport(item, call):
     outcome = yield
