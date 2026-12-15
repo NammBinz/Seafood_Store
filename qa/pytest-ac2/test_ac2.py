@@ -1,5 +1,3 @@
-"""Kiểm thử cửa hàng với bộ dữ liệu cố định; không sửa dữ liệu ứng dụng."""
-
 # Từ thư mục gốc của project, bật web QA trong PowerShell:
 # powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\qa\Start-QaApp.ps1
 # Đợi log Tomcat started on port 8081, giữ terminal này mở.
@@ -8,6 +6,13 @@
 #     --html=qa/results/pytest-ac2/report.html --self-contained-html `
 #     --junitxml=qa/results/pytest-ac2/junit.xml
 # Mở report.html để xem báo cáo và dùng junit.xml để nhập kết quả vào AIO.
+
+# git add qa/pytest-ac2/test_ac2.py qa/pytest-ac2/ci-seed.sql
+# git commit -m "Cập nhật kiểm thử và dữ liệu AC2"
+# git push origin test/pytest-ac2
+
+
+"""Kiểm thử cửa hàng với bộ dữ liệu cố định; không sửa dữ liệu ứng dụng."""
 
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
