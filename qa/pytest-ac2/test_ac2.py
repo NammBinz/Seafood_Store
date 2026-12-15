@@ -7,9 +7,9 @@
 #     --junitxml=qa/results/pytest-ac2/junit.xml
 # Mở report.html để xem báo cáo và dùng junit.xml để nhập kết quả vào AIO.
 
-# git add qa/pytest-ac2/test_ac2.py qa/pytest-ac2/ci-seed.sql
-# git commit -m "Cập nhật kiểm thử và dữ liệu AC2"
-# git push origin test/pytest-ac2
+git add qa/pytest-ac2/test_ac2.py qa/pytest-ac2/ci-seed.sql
+git commit -m "Kiểm thử tự động AC2 bằng pytest"
+git push origin test/pytest-ac2
 
 
 """Kiểm thử cửa hàng với bộ dữ liệu cố định; không sửa dữ liệu ứng dụng."""
